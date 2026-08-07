@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OnlineShop — Магазин кросівок</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+<body class="bg-gray-50 text-gray-900 font-sans antialiased">
+
+    <header class="bg-white border-b border-gray-100 sticky top-0 z-50 shadow-xs">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex justify-between items-center">
+            <a href="{% url 'product_list' %}" class="text-2xl font-black tracking-wider text-black uppercase">
+                Online<span class="text-orange-600">Shop</span>
+            </a>
+            <nav class="flex space-x-6 font-medium text-gray-600">
+                <a href="{% url 'product_list' %}" class="text-orange-600 border-b-2 border-orange-600 pb-1 font-bold">Каталог</a>
+                <a href="{% url 'cart_detail' %}" class="hover:text-orange-600 transition pb-1 flex items-center gap-1.5">
+                    Кошик 
+                    <span class="bg-orange-600 text-white text-xs px-2 py-0.5 rounded-full font-bold">
+                        {{ cart|length }}
+                    </span>
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col md:flex-row gap-8">
+        
+<aside class="w-full md:w-64 shrink-0 space-y-4">
+            <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-xs">
+                <h3 class="font-bold text-gray-400 mb-3 uppercase text-[11px] tracking-widest">Бренди</h3>
+                <ul class="space-y-1 text-sm font-medium">
+                    <li>
+                        <a href="{% url 'product_list' %}{% if query %}?q={{ query }}{% endif %}" 
+                           class="block py-1.5 px-2.5 rounded-lg transition {% if not selected_brand %}bg-orange-50 text-orange-600 font-bold{% else %}text-gray-600 hover:bg-gray-50 hover:text-black{% endif %}">
+                            Усі бренди
+                        </a>
+                    </li>
+                    {% for brand in brands %}
+                        <li>
+                            <a href="{% url 'product_list' %}?brand={{ brand.id }}{% if query %}&q={{ query }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}" 
+                               class="block py-1.5 px-2.5 rounded-lg transition {% if selected_brand == brand.id|stringformat:'s' %}bg-orange-50 text-orange-600 font-bold{% else %}text-gray-600 hover:bg-gray-50 hover:text-black{% endif %}">
+                                {{ brand.name }}
+                            </a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-xs">
+                <h3 class="font-bold text-gray-400 mb-3 uppercase text-[11px] tracking-widest">Категорії</h3>
+                <ul class="space-y-1 text-sm font-medium">
+                    <li>
+                        <a href="{% url 'product_list' %}{% if query %}?q={{ query }}{% endif %}" 
+                           class="block py-1.5 px-2.5 rounded-lg transition {% if not selected_category %}bg-orange-50 text-orange-600 font-bold{% else %}text-gray-600 hover:bg-gray-50 hover:text-black{% endif %}">
+                            Усі категорії
+                        </a>
+                    </li>
+                    {% for category in categories %}
+                        <li>
+                            <a href="{% url 'product_list' %}?category={{ category.id }}{% if query %}&q={{ query }}{% endif %}{% if selected_brand %}&brand={{ selected_brand }}{% endif %}" 
+                               class="block py-1.5 px-2.5 rounded-lg transition {% if selected_category == category.id|stringformat:'s' %}bg-orange-50 text-orange-600 font-bold{% else %}text-gray-600 hover:bg-gray-50 hover:text-black{% endif %}">
+                                {{ category.name }}
+                            </a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+            
+            {% if selected_brand or selected_category or query %}
+                <a href="{% url 'product_list' %}" class="block text-center w-full bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold py-3 rounded-xl transition-colors">
+                    Скинути всі фільтри ✕
+                </a>
+            {% endif %}
+        </aside>
+
+        <section class="flex-grow space-y-6">
+            
+            <div class="bg-white p-3 rounded-2xl border border-gray-100 shadow-xs">
+                <form action="{% url 'product_list' %}" method="get" class="flex gap-2">
+                    <input type="text" name="q" value="{{ query }}" placeholder="Пошук кросівок за назвою..." 
+                           class="flex-grow px-4 py-3 bg-gray-50 border border-gray-100 rounded-xl focus:outline-none focus:border-orange-500 focus:bg-white text-sm font-medium transition-all">
+                    <button type="submit" class="bg-black hover:bg-orange-600 text-white font-bold px-6 py-3 rounded-xl text-sm transition-colors cursor-pointer">
+                        Знайти
+                    </button>
+                </form>
+            </div>
+
+            <div class="flex justify-between items-center bg-white px-5 py-3 rounded-xl border border-gray-100">
+                <h2 class="text-lg font-bold text-gray-900">
+                    {% if query %}Результати для "{{ query }}"{% else %}Каталог товарів{% endif %}
+                </h2>
+                <span class="text-xs bg-gray-100 text-gray-600 font-bold px-2.5 py-1 rounded-md">Моделей: {{ sneakers|length }}</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                {% for sneaker in sneakers %}
+                <div class="bg-white rounded-2xl border border-gray-100 shadow-xs hover:shadow-md transition-all duration-300 flex flex-col justify-between overflow-hidden group">
+                    
+                    <div class="w-full h-48 bg-gray-50 p-6 flex items-center justify-center relative shrink-0">
+                        {% if not sneaker.image_missing %}
+                            <img class="max-h-full max-w-full object-contain group-hover:scale-102 transition-transform duration-300" src="{{ sneaker.image.url }}" alt="{{ sneaker.title }}">
+                        {% else %}
+                            <span class="text-[10px] uppercase tracking-wider font-bold text-gray-400 bg-gray-200 px-2 py-1 rounded">Немає фото</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="p-5 flex-grow flex flex-col justify-between gap-4">
+                        <div>
+                            {% if sneaker.brand %}
+                                <span class="text-[10px] font-black text-orange-600 uppercase tracking-widest">{{ sneaker.brand.name }}</span>
+                            {% endif %}
+                            <h3 class="font-bold text-gray-900 text-base line-clamp-1 group-hover:text-orange-600 transition-colors mt-0.5">
+                                {{ sneaker.title }}
+                            </h3>
+                        </div>
+
+                        <form action="{% url 'cart_add' sneaker.id %}" method="post" class="space-y-3 pt-3 border-t border-gray-50">
+                            {% csrf_token %}
+                            
+                            <div class="flex items-baseline justify-between">
+                                <span class="text-lg font-black text-gray-900">{{ sneaker.price }} <span class="text-xs font-normal text-gray-400">грн</span></span>
+                                <a href="{% url 'product_detail' sneaker.slug %}" class="text-xs font-bold text-gray-400 hover:text-orange-600 transition-colors">
+                                    Опис →
+                                </a>
+                            </div>
+
+                            <div class="flex items-center justify-between gap-2 bg-gray-50 p-1.5 rounded-lg border border-gray-100">
+                                <span class="text-[10px] font-bold uppercase text-gray-400 pl-1">Розмір</span>
+                                <select name="size" class="bg-white border border-gray-200 text-xs font-bold rounded-md px-2 py-1 focus:outline-none focus:border-orange-500 cursor-pointer">
+                                    <option value="40">40</option>
+                                    <option value="41">41</option>
+                                    <option value="42" selected>42</option>
+                                    <option value="43">43</option>
+                                    <option value="44">44</option>
+                                    <option value="45">45</option>
+                                </select>
+                            </div>
+                            
+                            <button type="submit" class="w-full bg-black hover:bg-orange-600 text-white text-xs font-bold uppercase tracking-wider py-3 rounded-xl transition-colors duration-200 cursor-pointer">
+                                Додати в кошик
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-span-full text-center py-16 bg-white rounded-2xl border border-gray-100">
+                    <p class="text-gray-400 text-sm font-medium">Нічого не знайдено за цим запитом.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+    </main>
+
+</body>
+</html>

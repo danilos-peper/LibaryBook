@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ sneaker.name }} — Купити в OnlineShop</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+<body class="bg-gray-50 text-gray-900 font-sans antialiased">
+
+    <header class="bg-white border-b border-gray-100 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex justify-between items-center">
+            <a href="{% url 'product_list' %}" class="text-2xl font-black tracking-wider text-black uppercase">
+                Online<span class="text-orange-600">Shop</span>
+            </a>
+            <nav class="flex space-x-6 font-medium text-gray-600">
+                <a href="{% url 'product_list' %}" class="hover:text-black transition pb-1">Каталог</a>
+                <a href="{% url 'cart_detail' %}" class="hover:text-orange-600 transition pb-1 flex items-center gap-1">
+                    Кошик <span class="bg-orange-100 text-orange-600 text-xs px-2 py-0.5 rounded-full font-bold">{{ cart|length }}</span>
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div class="bg-white rounded-3xl border border-gray-100 p-6 md:p-12 grid grid-cols-1 md:grid-cols-2 gap-12 items-start">
+            
+            <div class="w-full h-96 md:h-[450px] bg-gray-50 rounded-2xl p-8 flex items-center justify-center">
+                {% if not sneaker.image_missing %}
+                    <img class="max-h-full max-w-full object-contain" src="{{ sneaker.image.url }}" alt="{{ sneaker.name }}">
+                {% else %}
+                    <span class="text-gray-400 text-lg font-medium">Зображення моделі тимчасово відсутнє</span>
+                {% endif %}
+            </div>
+
+            <div class="flex flex-col h-full justify-between">
+                <div>
+                    {% if sneaker.brand %}
+                        <span class="text-xs font-bold uppercase tracking-widest text-orange-600 bg-orange-50 px-3 py-1 rounded-full">
+                            {{ sneaker.brand.name }}
+                        </span>
+                    {% endif %}
+                    
+                    <h1 class="text-3xl md:text-4xl font-black text-gray-900 mt-4 mb-2">{{ sneaker.name }}</h1>
+                    
+                    <div class="text-2xl font-black text-gray-900 my-4">
+                        {{ sneaker.price }} <span class="text-lg font-normal text-gray-500">грн</span>
+                    </div>
+
+                    <hr class="border-gray-100 my-6">
+
+                    <h3 class="font-bold text-gray-800 mb-2">Опис товару:</h3>
+                    <p class="text-gray-600 leading-relaxed">
+                        {% if sneaker.description %}
+                            {{ sneaker.description }}
+                        {% else %}
+                            Преміальна модель оригінальної якості від світового бренду. Комфортна підошва, стильний силует, що ідеально підходить для повсякденного гардероба та активного способу життя.
+                        {% endif %}
+                    </p>
+                </div>
+
+                <form action="{% url 'cart_add' sneaker.id %}" method="post" class="mt-8 md:mt-12">
+                    {% csrf_token %}
+                    <button type="submit" class="w-full bg-orange-600 hover:bg-orange-700 text-white font-bold py-4 px-6 rounded-2xl shadow-lg shadow-orange-600/20 transition-all active:scale-[0.98] cursor-pointer">
+                        Додати в кошик
+                    </button>
+                </form>
+            </div>
+
+        </div>
+    </main>
+
+</body>
+</html>

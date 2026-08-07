@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Оплата замовлення — OnlineShop</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+<body class="bg-gray-50 text-gray-900 font-sans antialiased">
+
+    <header class="bg-white border-b border-gray-100 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex justify-between items-center">
+            <a href="{% url 'product_list' %}" class="text-2xl font-black tracking-wider text-black uppercase">
+                Online<span class="text-orange-600">Shop</span>
+            </a>
+            <a href="{% url 'product_list' %}" class="text-sm font-medium text-gray-500 hover:text-black transition">
+                Каталог
+            </a>
+        </div>
+    </header>
+
+    <main class="max-w-xl mx-auto px-4 py-12">
+        <div class="bg-white p-8 rounded-3xl border border-gray-100 shadow-sm">
+            
+            <div class="text-center mb-8">
+                <span class="text-xs font-bold text-orange-600 bg-orange-50 px-3 py-1 rounded-full uppercase tracking-wider">Крок 2 з 2</span>
+                <h1 class="text-2xl font-black text-gray-950 mt-3">Оплата замовлення #{{ order.id }}</h1>
+                <p class="text-sm text-gray-500 mt-1">Введіть реквізити картки для підтвердження</p>
+            </div>
+
+            <div class="bg-gray-50 p-4 rounded-2xl border border-gray-100 flex justify-between items-center mb-6">
+                <div>
+                    <p class="text-xs text-gray-400 font-medium">Отримувач: {{ order.first_name }} {{ order.last_name }}</p>
+                    <p class="text-sm font-bold text-gray-900">Загальна сума</p>
+                </div>
+                <span class="text-2xl font-black text-orange-600">{{ order.get_total_cost }} грн</span>
+            </div>
+
+            <form method="post" class="space-y-4">
+                {% csrf_token %}
+
+                <div>
+                    <div class="flex justify-between items-center mb-2">
+                        <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider">Номер картки</label>
+                        <span id="card-counter" class="text-xs font-semibold text-gray-400">0/16</span>
+                    </div>
+                    <input type="text" id="card_number" name="card_number" required placeholder="0000 0000 0000 0000" maxlength="19"
+                           class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 text-gray-900 font-mono tracking-wider focus:outline-none focus:border-orange-600 transition">
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <div class="flex justify-between items-center mb-2">
+                            <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider">Термін дії</label>
+                            <span id="exp-counter" class="text-xs font-semibold text-gray-400">0/4</span>
+                        </div>
+                        <input type="text" id="card_exp" name="card_exp" required placeholder="ММ/РР" maxlength="5"
+                               class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 text-gray-900 font-mono tracking-wider focus:outline-none focus:border-orange-600 transition">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between items-center mb-2">
+                            <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider">CVC / CVV</label>
+                            <span id="cvc-counter" class="text-xs font-semibold text-gray-400">0/3</span>
+                        </div>
+                        <input type="password" id="card_cvc" name="card_cvc" required placeholder="***" maxlength="3"
+                               class="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 text-gray-900 font-mono tracking-wider focus:outline-none focus:border-orange-600 transition">
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full bg-black hover:bg-orange-600 text-white font-bold py-4 rounded-xl transition-colors cursor-pointer mt-4">
+                    Оплатити {{ order.get_total_cost }} грн
+                </button>
+            </form>
+
+        </div>
+    </main>
+
+    <script>
+        const cardNumberInput = document.getElementById('card_number');
+        const cardCounter = document.getElementById('card-counter');
+
+        cardNumberInput.addEventListener('input', (e) => {
+            let digits = e.target.value.replace(/\D/g, '').slice(0, 16);
+            cardCounter.textContent = `${digits.length}/16`;
+
+            let formatted = digits.match(/.{1,4}/g)?.join(' ') || '';
+            e.target.value = formatted;
+        });
+
+        const cardExpInput = document.getElementById('card_exp');
+        const expCounter = document.getElementById('exp-counter');
+
+        cardExpInput.addEventListener('input', (e) => {
+            let digits = e.target.value.replace(/\D/g, '').slice(0, 4);
+            expCounter.textContent = `${digits.length}/4`;
+
+            if (digits.length >= 3) {
+                e.target.value = digits.slice(0, 2) + '/' + digits.slice(2);
+            } else {
+                e.target.value = digits;
+            }
+        });
+
+        const cardCvcInput = document.getElementById('card_cvc');
+        const cvcCounter = document.getElementById('cvc-counter');
+
+        cardCvcInput.addEventListener('input', (e) => {
+            let digits = e.target.value.replace(/\D/g, '').slice(0, 3);
+            cvcCounter.textContent = `${digits.length}/3`;
+            e.target.value = digits;
+        });
+    </script>
+
+</body>
+</html>
